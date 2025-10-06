@@ -4,13 +4,18 @@ require_once __DIR__ . '/../includes/whatsapp.php';
 
 $pdo = getConnection();
 
-// Buscar lembretes do dia que ainda não foram enviados
-$stmt = $pdo->query("
+// Buscar lembretes do dia e hora atual que ainda não foram enviados
+// Verifica lembretes que devem ser enviados na hora atual (com margem de 5 minutos)
+$horaAtual = date('H:i:00');
+$stmt = $pdo->prepare("
     SELECT l.*, p.nome, p.telefone
     FROM lembrete l
     INNER JOIN pessoas p ON l.pessoa_id = p.id
-    WHERE l.data = CURDATE() AND l.enviado = 0
+    WHERE l.data = CURDATE()
+    AND l.hora <= :hora_atual
+    AND l.enviado = 0
 ");
+$stmt->execute(['hora_atual' => $horaAtual]);
 
 $lembretes = $stmt->fetchAll();
 
@@ -29,13 +34,14 @@ foreach ($lembretes as $lembrete) {
 
             if ($proximaData) {
                 $insertStmt = $pdo->prepare("
-                    INSERT INTO lembrete (pessoa_id, anotacao, data, dia_recorrente, frequencia, enviado)
-                    VALUES (?, ?, ?, ?, ?, 0)
+                    INSERT INTO lembrete (pessoa_id, anotacao, data, hora, dia_recorrente, frequencia, enviado)
+                    VALUES (?, ?, ?, ?, ?, ?, 0)
                 ");
                 $insertStmt->execute([
                     $lembrete['pessoa_id'],
                     $lembrete['anotacao'],
                     $proximaData,
+                    $lembrete['hora'],
                     $lembrete['dia_recorrente'],
                     $lembrete['frequencia']
                 ]);

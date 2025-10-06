@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS lembrete (
     pessoa_id INT NOT NULL,
     anotacao TEXT NOT NULL,
     data DATE NOT NULL,
+    hora TIME NOT NULL DEFAULT '08:00:00',
     dia_recorrente INT NULL COMMENT 'Dia do mês (1-31) para recorrência',
     frequencia ENUM('unica', 'diaria', 'semanal', 'mensal') DEFAULT 'unica',
     enviado BOOLEAN DEFAULT FALSE,

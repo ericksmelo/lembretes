@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+// Configurar fuso horário para Manaus
+date_default_timezone_set('America/Manaus');
+
 // Configurações do banco de dados
 define('DB_HOST', 'easypanel.melosistemas.com.br');
 define('DB_PORT', '9000');

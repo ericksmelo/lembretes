@@ -20,9 +20,9 @@ RUN mkdir -p /var/www/html/sessions && \
     chown -R www-data:www-data /var/www/html && \
     chmod -R 755 /var/www/html
 
-# Configurar cron para processar lembretes
+# Configurar cron para processar lembretes a cada 5 minutos
 RUN apt-get update && apt-get install -y cron && \
-    echo "0 8 * * * /usr/local/bin/php /var/www/html/cron/processar_lembretes.php >> /var/log/cron.log 2>&1" | crontab -
+    echo "*/5 * * * * /usr/local/bin/php /var/www/html/cron/processar_lembretes.php >> /var/log/cron.log 2>&1" | crontab -
 
 # Script de inicialização
 COPY docker-entrypoint.sh /usr/local/bin/

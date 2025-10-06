@@ -20,7 +20,7 @@ $stmt = $pdo->query("
     FROM lembrete l
     INNER JOIN pessoas p ON l.pessoa_id = p.id
     WHERE l.data >= CURDATE() AND l.enviado = 0
-    ORDER BY l.data ASC
+    ORDER BY l.data ASC, l.hora ASC
     LIMIT 10
 ");
 $proximosLembretes = $stmt->fetchAll();
@@ -59,6 +59,7 @@ $proximosLembretes = $stmt->fetchAll();
             <thead>
                 <tr>
                     <th>Data</th>
+                    <th>Hora</th>
                     <th>Pessoa</th>
                     <th>Telefone</th>
                     <th>Anotação</th>
@@ -69,6 +70,7 @@ $proximosLembretes = $stmt->fetchAll();
                 <?php foreach ($proximosLembretes as $lembrete): ?>
                 <tr>
                     <td><?= date('d/m/Y', strtotime($lembrete['data'])) ?></td>
+                    <td><?= date('H:i', strtotime($lembrete['hora'])) ?></td>
                     <td><?= htmlspecialchars($lembrete['nome']) ?></td>
                     <td><?= htmlspecialchars($lembrete['telefone']) ?></td>
                     <td><?= htmlspecialchars($lembrete['anotacao']) ?></td>
@@ -77,7 +79,7 @@ $proximosLembretes = $stmt->fetchAll();
                 <?php endforeach; ?>
                 <?php if (empty($proximosLembretes)): ?>
                 <tr>
-                    <td colspan="5">Nenhum lembrete pendente</td>
+                    <td colspan="6">Nenhum lembrete pendente</td>
                 </tr>
                 <?php endif; ?>
             </tbody>

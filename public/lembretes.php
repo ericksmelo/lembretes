@@ -12,21 +12,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pessoa_id = $_POST['pessoa_id'] ?? null;
     $anotacao = trim($_POST['anotacao'] ?? '');
     $data = $_POST['data'] ?? '';
+    $hora = $_POST['hora'] ?? '08:00';
     $dia_recorrente = $_POST['dia_recorrente'] ?? null;
     $frequencia = $_POST['frequencia'] ?? 'unica';
 
-    if (empty($pessoa_id) || empty($anotacao) || empty($data)) {
-        $error = 'Pessoa, anotação e data são obrigatórios';
+    if (empty($pessoa_id) || empty($anotacao) || empty($data) || empty($hora)) {
+        $error = 'Pessoa, anotação, data e hora são obrigatórios';
     } else {
         if ($id) {
             // Editar
-            $stmt = $pdo->prepare("UPDATE lembrete SET pessoa_id = ?, anotacao = ?, data = ?, dia_recorrente = ?, frequencia = ? WHERE id = ?");
-            $stmt->execute([$pessoa_id, $anotacao, $data, $dia_recorrente ?: null, $frequencia, $id]);
+            $stmt = $pdo->prepare("UPDATE lembrete SET pessoa_id = ?, anotacao = ?, data = ?, hora = ?, dia_recorrente = ?, frequencia = ? WHERE id = ?");
+            $stmt->execute([$pessoa_id, $anotacao, $data, $hora, $dia_recorrente ?: null, $frequencia, $id]);
             $success = 'Lembrete atualizado com sucesso!';
         } else {
             // Adicionar
-            $stmt = $pdo->prepare("INSERT INTO lembrete (pessoa_id, anotacao, data, dia_recorrente, frequencia) VALUES (?, ?, ?, ?, ?)");
-            $stmt->execute([$pessoa_id, $anotacao, $data, $dia_recorrente ?: null, $frequencia]);
+            $stmt = $pdo->prepare("INSERT INTO lembrete (pessoa_id, anotacao, data, hora, dia_recorrente, frequencia) VALUES (?, ?, ?, ?, ?, ?)");
+            $stmt->execute([$pessoa_id, $anotacao, $data, $hora, $dia_recorrente ?: null, $frequencia]);
             $success = 'Lembrete adicionado com sucesso!';
         }
     }
@@ -107,6 +108,10 @@ $lembretes = $stmt->fetchAll();
                     <input type="date" name="data" value="<?= $editLembrete['data'] ?? '' ?>" required>
                 </div>
                 <div class="form-group">
+                    <label>Hora:</label>
+                    <input type="time" name="hora" value="<?= $editLembrete['hora'] ?? '08:00' ?>" required>
+                </div>
+                <div class="form-group">
                     <label>Frequência:</label>
                     <select name="frequencia" id="frequencia">
                         <option value="unica" <?= ($editLembrete && $editLembrete['frequencia'] == 'unica') ? 'selected' : '' ?>>Única</option>
@@ -132,6 +137,7 @@ $lembretes = $stmt->fetchAll();
             <thead>
                 <tr>
                     <th>Data</th>
+                    <th>Hora</th>
                     <th>Pessoa</th>
                     <th>Anotação</th>
                     <th>Frequência</th>
@@ -144,6 +150,7 @@ $lembretes = $stmt->fetchAll();
                 <?php foreach ($lembretes as $lembrete): ?>
                 <tr>
                     <td><?= date('d/m/Y', strtotime($lembrete['data'])) ?></td>
+                    <td><?= date('H:i', strtotime($lembrete['hora'])) ?></td>
                     <td><?= htmlspecialchars($lembrete['nome']) ?></td>
                     <td><?= htmlspecialchars($lembrete['anotacao']) ?></td>
                     <td><?= htmlspecialchars($lembrete['frequencia']) ?></td>
@@ -157,7 +164,7 @@ $lembretes = $stmt->fetchAll();
                 <?php endforeach; ?>
                 <?php if (empty($lembretes)): ?>
                 <tr>
-                    <td colspan="7">Nenhum lembrete cadastrado</td>
+                    <td colspan="8">Nenhum lembrete cadastrado</td>
                 </tr>
                 <?php endif; ?>
             </tbody>

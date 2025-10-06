@@ -1,0 +1,6 @@
+RewriteEngine On
+RewriteBase /
+
+# Redirecionar para public se não estiver lá
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/$1 [L]

@@ -1,0 +1,4 @@
+Options -Indexes
+
+# Redirect to login if not logged in
+DirectoryIndex index.php login.php
